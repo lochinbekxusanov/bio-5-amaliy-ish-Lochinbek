@@ -1,0 +1,47 @@
+services:
+  iot:
+    build:
+      context: .
+      dockerfile: iot_service/Dockerfile
+    ports:
+      - "8001:8001"
+
+  fft:
+    build:
+      context: .
+      dockerfile: fft_service/Dockerfile
+    ports:
+      - "8002:8002"
+
+  mlp:
+    build:
+      context: .
+      dockerfile: mlp_service/Dockerfile
+    ports:
+      - "8003:8003"
+
+  gateway:
+    build:
+      context: .
+      dockerfile: api_gateway/Dockerfile
+    environment:
+      IOT_URL: http://iot:8001
+      FFT_URL: http://fft:8002
+      MLP_URL: http://mlp:8003
+    depends_on:
+      - iot
+      - fft
+      - mlp
+    ports:
+      - "8000:8000"
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    environment:
+      API_URL: http://gateway:8000
+    depends_on:
+      - gateway
+    ports:
+      - "8501:8501"
